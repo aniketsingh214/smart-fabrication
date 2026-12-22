@@ -35,7 +35,89 @@ function CollectionReferenceInput({ field, initial, initialOptions = [], publicL
     load(); window.addEventListener('smartfabrication:media-updated', reload);
     return () => { controller.abort(); generation.current++; window.removeEventListener('smartfabrication:media-updated', reload); };
   }, [endpoint, refresh]);
-  return <>
+  return field.reference === 'media-assets' ? (
+    <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 sm:p-4">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
+        <div className="min-w-0 flex-1 space-y-2.5">
+          <select aria-invalid={invalid||undefined} aria-describedby={describedBy} name={field.key} id={field.key} required={field.required} value={selected} onChange={event => { setSelected(event.target.value); onSelectionChange?.(event.target.value); }}>
+            <option value="">Select {field.label.toLowerCase()}</option>
+            {selected && !choices.some(option => option.id === selected) && <option value={selected}>Saved selection (not in loaded options)</option>}
+            {choices.map(option => <option key={option.id} value={option.id}>{recordLabel(option as unknown as Record<string,unknown>, 'Saved record')}{option.version ? ` · v${option.version}` : ''}</option>)}
+          </select>
+          {busy && <p role="status" className="text-xs text-slate-500">Loading {field.label.toLowerCase()} options…</p>}
+          {error && <p role="alert" className="text-xs text-red-600">{error}</p>}
+          <div className="flex flex-wrap items-center gap-2">
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept={field.mediaFilter === 'public-image' ? 'image/jpeg,image/png,image/webp' : 'image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime'}
+              className="hidden"
+              aria-label={`Upload new ${field.label.toLowerCase()}`}
+              onChange={async (event) => {
+                const file = event.target.files?.[0];
+                event.target.value = '';
+                if (!file) return;
+                setUploadingMedia(true);
+                setUploadError('');
+                try {
+                  const contextName =
+                    field.mediaFilter === 'public-image' || field.mediaFilter === 'public-catalog'
+                      ? 'product'
+                      : field.key === 'proof_media_id'
+                      ? 'delivery_proof'
+                      : 'gallery';
+                  const asset = await uploadMedia(file, contextName);
+                  setSelected(asset.id);
+                  onSelectionChange?.(asset.id);
+                  window.dispatchEvent(new Event('smartfabrication:media-updated'));
+                  notify('Photo uploaded and selected.');
+                } catch (err) {
+                  const msg = err instanceof Error ? err.message : 'Upload failed';
+                  setUploadError(msg);
+                  notify(msg, 'error');
+                } finally {
+                  setUploadingMedia(false);
+                }
+              }}
+            />
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={uploadingMedia}
+              onClick={() => fileInputRef.current?.click()}
+              className="h-8 gap-1.5 bg-white text-xs font-semibold"
+            >
+              <UploadCloud size={14} />
+              <span>{uploadingMedia ? 'Uploading photo…' : 'Upload new photo'}</span>
+            </Button>
+            {next && (
+              <Button type="button" variant="outline" size="sm" className="h-8 bg-white text-xs" disabled={busy} onClick={async () => {
+                if (loadingMore.current) return; loadingMore.current = true; setBusy(true); setError('');
+                const version = ++latest.current;
+                try {
+                  const response = await fetch(endpoint + '&cursor=' + encodeURIComponent(next)), body = await response.json();
+                  if (!response.ok) throw new Error(body.error?.message ?? 'Unable to load more options');
+                  if (!Array.isArray(body.data) || body.data.some((choice: Choice) => !choice || typeof choice.id !== 'string') || (body.meta?.nextCursor != null && typeof body.meta.nextCursor !== 'string')) throw new Error('Reference options are invalid');
+                  if (version === latest.current) { setOptions(previous => [...previous, ...body.data.filter((choice: Choice) => !previous.some(saved => saved.id === choice.id))]); setNext(body.meta?.nextCursor ?? null); }
+                } catch (failure) { if (version === latest.current) setError(failure instanceof Error ? failure.message : 'Unable to load options'); }
+                finally { loadingMore.current = false; if (version === latest.current) setBusy(false); }
+              }}>More options</Button>
+            )}
+            {error && !next && (
+              <Button type="button" variant="outline" size="sm" className="h-8 bg-white text-xs" disabled={busy} onClick={() => { setBusy(true); setError(''); setRefresh(value => value + 1); }}>Retry options</Button>
+            )}
+          </div>
+          {uploadError && <p role="alert" className="text-xs text-red-600">{uploadError}</p>}
+        </div>
+        {selected && (
+          <div className="sm:w-[340px] shrink-0">
+            <MediaAssetPreview layout="inline" mediaId={selected} label={field.label} alt={field.label} />
+          </div>
+        )}
+      </div>
+    </div>
+  ) : <>
     <select aria-invalid={invalid||undefined} aria-describedby={describedBy} name={field.key} id={field.key} required={field.required} value={selected} onChange={event => { setSelected(event.target.value); onSelectionChange?.(event.target.value); }}>
       <option value="">Select {field.label.toLowerCase()}</option>
       {selected && !choices.some(option => option.id === selected) && <option value={selected}>Saved selection (not in loaded options)</option>}
@@ -55,58 +137,6 @@ function CollectionReferenceInput({ field, initial, initialOptions = [], publicL
     }}>More {field.label.toLowerCase()} options</Button>}
     {error && <p role="alert" className="mt-2 text-xs text-red-600">{error}</p>}
     {error && !next && <Button type="button" variant="outline" size="sm" className="mt-2" disabled={busy} onClick={() => { setBusy(true); setError(''); setRefresh(value => value + 1); }}>Retry {field.label.toLowerCase()} options</Button>}
-    {field.reference === 'media-assets' && (
-      <div className="mt-2 space-y-2">
-        <div className="flex flex-wrap items-center gap-2">
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept={field.mediaFilter === 'public-image' ? 'image/jpeg,image/png,image/webp' : 'image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime'}
-            className="hidden"
-            aria-label={`Upload new ${field.label.toLowerCase()}`}
-            onChange={async (event) => {
-              const file = event.target.files?.[0];
-              event.target.value = '';
-              if (!file) return;
-              setUploadingMedia(true);
-              setUploadError('');
-              try {
-                const contextName =
-                  field.mediaFilter === 'public-image' || field.mediaFilter === 'public-catalog'
-                    ? 'product'
-                    : field.key === 'proof_media_id'
-                    ? 'delivery_proof'
-                    : 'gallery';
-                const asset = await uploadMedia(file, contextName);
-                setSelected(asset.id);
-                onSelectionChange?.(asset.id);
-                window.dispatchEvent(new Event('smartfabrication:media-updated'));
-                notify('Photo uploaded and selected.');
-              } catch (err) {
-                const msg = err instanceof Error ? err.message : 'Upload failed';
-                setUploadError(msg);
-                notify(msg, 'error');
-              } finally {
-                setUploadingMedia(false);
-              }
-            }}
-          />
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            disabled={uploadingMedia}
-            onClick={() => fileInputRef.current?.click()}
-            className="h-8 gap-1.5 text-xs font-semibold"
-          >
-            <UploadCloud size={14} />
-            <span>{uploadingMedia ? 'Uploading photo…' : 'Upload new photo'}</span>
-          </Button>
-          {uploadError && <span role="alert" className="text-xs text-red-600">{uploadError}</span>}
-        </div>
-        {selected && <MediaAssetPreview mediaId={selected} label={field.label} alt={field.label} />}
-      </div>
-    )}
     {field.reference === 'materials' && (
       <div className="mt-2 flex flex-wrap items-center gap-2">
         <Button
