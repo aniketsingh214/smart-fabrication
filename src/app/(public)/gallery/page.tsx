@@ -1,7 +1,7 @@
 import { ValidatedForm } from '@/components/validated-form';
-import Image from 'next/image';
 import Link from 'next/link';
 import { Search, X } from 'lucide-react';
+import { GalleryGridLightbox, type GalleryLightboxItem } from '@/features/catalog/gallery-grid-lightbox';
 import { serverClient } from '@/lib/supabase/server';
 import { DataTablePagination } from '@/components/data-table-pagination';
 import { browseHref, publicCursor, publicCursorFilter, publicPageSize, publicWindow, singleQuery, type BrowseQuery } from '@/features/catalog/public-pagination';
@@ -136,25 +136,23 @@ export default async function Gallery({ searchParams }: { searchParams: Promise<
           )}
         </div>
       ) : (
-        <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {items.map((g) => {
+        <GalleryGridLightbox
+          isHi={isHi}
+          items={items.map((g): GalleryLightboxItem => {
             const asset = Array.isArray(g.media_assets) ? g.media_assets[0] : g.media_assets;
-            return (
-              <article key={g.id} className="card overflow-hidden hover:shadow-md transition">
-                {cloud && asset?.resource_type === 'image' && (
-                  <Image
-                    src={`https://res.cloudinary.com/${cloud}/image/upload/f_auto,q_auto,w_900/${asset.public_id}`}
-                    width={900}
-                    height={600}
-                    alt={g.alt_text}
-                    className="aspect-[3/2] w-full object-cover"
-                  />
-                )}
-                <h2 className="p-5 text-sm font-bold text-slate-800">{g.name}</h2>
-              </article>
-            );
+            const encodedId = asset?.public_id
+              ? asset.public_id.split('/').map(encodeURIComponent).join('/')
+              : null;
+            const hasImage = Boolean(cloud && asset?.resource_type === 'image' && encodedId);
+            return {
+              id: String(g.id),
+              name: String(g.name),
+              alt: String(g.alt_text || g.name),
+              thumbUrl: hasImage ? `https://res.cloudinary.com/${cloud}/image/upload/f_auto,q_auto,w_900/${encodedId}` : null,
+              fullUrl: hasImage ? `https://res.cloudinary.com/${cloud}/image/upload/f_auto,q_auto,w_1600/${encodedId}` : null,
+            };
           })}
-        </div>
+        />
       )}
 
       {items.length > 0 && (cursor || nextCursor) && (

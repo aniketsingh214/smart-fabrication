@@ -1,4 +1,15 @@
-> Version: 1.0 | Updated: 2026-11-11 | Status: live application; implementation and scoped verification register
+> Version: 1.0 | Updated: 2026-12-22 | Status: live application; implementation and scoped verification register
+
+## 2026-12-22 - Gallery Lightbox Modal & Search Catalogue Theme Refresh
+
+- **Interactive Gallery Lightbox (`/gallery`, `src/features/catalog/gallery-grid-lightbox.tsx`)**:
+  - Made all published project cards on `/gallery` clickable to open an accessible full-screen zoom `<dialog>` lightbox.
+  - Added Previous/Next item navigation, keyboard shortcuts (`←`, `→`, `Esc`), item counter, bilingual Hindi/English labels, and direct **Request Quote for Similar Design** (`/contact?requirement=...`) + **Price Estimate** (`/estimate`) actions.
+- **Search Catalogue UI Refresh (`src/app/home-enhancements.css`, `src/features/search/unified-search-modal.tsx`)**:
+  - Updated full-screen discovery search modal to the navy/electric-blue palette with single-line horizontal scrollable category/popular chips and hover-lift product cards.
+- **Tooling & Dev Reliability (`scripts/check-docs.mjs`, `next.config.ts`)**:
+  - Updated `check-docs.mjs` OpenAPI line-ending check for cross-platform CRLF compatibility and avoided reserved `module` variable assignment.
+  - Configured `images.unoptimized` in non-production development mode (`next.config.ts`).
 
 ## 2026-11-11 - Royal Gates Admin Dashboard: Delivery Sign-off, Installation Sign-off inside Orders & Multi-Installment Payment System
 

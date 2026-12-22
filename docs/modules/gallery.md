@@ -1,4 +1,4 @@
-> Version: 1.0 | Owner: project team | Updated: 2026-10-24 | Status: verified (live); 420 published project items
+> Version: 1.0 | Owner: project team | Updated: 2026-12-22 | Status: verified (live); published project items with interactive lightbox
 
 # Gallery
 
@@ -28,3 +28,8 @@ The public gallery (`/gallery`) has been expanded to **420 published project ite
 2. **Search & Tag Filtering**: Added real-time search bar allowing visitors to filter by design keyword, material, or fabrication type (e.g. "laser", "shutter", "sliding", "railing"), alongside instant category tag pills.
 3. **Customer Consent Enforcement**: All displayed installation photos strictly enforce `customer_consent = true`.
 4. **Performance & Lightbox**: Responsive grid with thumbnail optimization, responsive aspect ratios, and full-screen lightbox preview.
+
+## Interactive Lightbox & Quote Handoff — 2026-12-22
+
+- Added `GalleryGridLightbox` (`src/features/catalog/gallery-grid-lightbox.tsx`) to `/gallery` (`src/app/(public)/gallery/page.tsx`) so clicking any project card or image opens a full-screen zoom `<dialog>` viewer with Previous/Next navigation, keyboard support, and direct **Request Quote for Similar Design** (`/contact?requirement=...`) and **Price Estimate** (`/estimate`) actions.
+- Added integration render tests in `tests/integration/gallery-lightbox.test.tsx`.
