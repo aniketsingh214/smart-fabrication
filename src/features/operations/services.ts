@@ -27,6 +27,10 @@ export async function listRecords(db:SupabaseClient,resource:Resource,params:URL
   let projection=recordFields(resource);
   if(resource.slug==='products'){
     projection+=',product_media(id,alt_text,sort_order,media_assets(public_id,resource_type,visibility))';
+  }else if(!publicOnly&&(resource.slug==='gallery'||resource.slug==='product-media')){
+    projection+=',media_assets(public_id,resource_type,visibility)';
+  }else if(!publicOnly&&resource.slug==='categories'){
+    projection+=',media_assets!categories_image_media_id_fkey(public_id,resource_type,visibility)';
   }
   if(context){
     if(publicOnly||!relation)throw new AppError('INVALID_CONTEXT','This record relationship is not supported',422);

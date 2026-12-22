@@ -33,3 +33,4 @@ The public gallery (`/gallery`) has been expanded to **420 published project ite
 
 - Added `GalleryGridLightbox` (`src/features/catalog/gallery-grid-lightbox.tsx`) to `/gallery` (`src/app/(public)/gallery/page.tsx`) so clicking any project card or image opens a full-screen zoom `<dialog>` viewer with Previous/Next navigation, keyboard support, and direct **Request Quote for Similar Design** (`/contact?requirement=...`) and **Price Estimate** (`/estimate`) actions.
 - Added integration render tests in `tests/integration/gallery-lightbox.test.tsx`.
+- Added admin media preview (`MediaAssetPreview`), live edit-form preview + inline upload (`ReferenceInput`), record-detail preview card, and admin list thumbnails for `gallery`, `categories`, and `product-media` (`tests/integration/media-asset-preview.test.tsx`).

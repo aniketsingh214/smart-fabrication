@@ -1,7 +1,11 @@
 > Version: 1.0 | Updated: 2026-12-22 | Status: live application; implementation and scoped verification register
 
-## 2026-12-22 - Gallery Lightbox Modal & Search Catalogue Theme Refresh
+## 2026-12-22 - Admin Media Preview, Inline Upload & Gallery Lightbox Modal
 
+- **Admin Media Previews & Inline Upload (`src/features/media/media-asset-preview.tsx`, `src/features/operations/reference-input.tsx`, `src/features/operations/resource-workspace.tsx`, `src/features/operations/services.ts`)**:
+  - Added `MediaAssetPreview` with click-to-zoom `<dialog>`, video/PDF handling, and `GET /api/v1/uploads/[id]` resolution.
+  - Added live media preview and direct inline `Upload new photo` button inside `ReferenceInput` for `media-assets` fields (`gallery`, `categories`, `product-media`, `deliveries`).
+  - Added visual `MediaAssetPreview` card on Admin Record Details view and `Image` thumbnail column on Admin Gallery, Categories, and Product Media tables.
 - **Interactive Gallery Lightbox (`/gallery`, `src/features/catalog/gallery-grid-lightbox.tsx`)**:
   - Made all published project cards on `/gallery` clickable to open an accessible full-screen zoom `<dialog>` lightbox.
   - Added Previous/Next item navigation, keyboard shortcuts (`←`, `→`, `Esc`), item counter, bilingual Hindi/English labels, and direct **Request Quote for Similar Design** (`/contact?requirement=...`) + **Price Estimate** (`/estimate`) actions.
